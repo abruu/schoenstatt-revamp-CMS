@@ -1,58 +1,95 @@
-import { headers as getHeaders } from 'next/headers.js'
-import Image from 'next/image'
-import { getPayload } from 'payload'
-import React from 'react'
-import { fileURLToPath } from 'url'
+'use client'
 
-import config from '@/payload.config'
-import './styles.css'
+import { useEffect } from 'react'
+import './globals.css'
+import { Header } from '@/components/layout/header'
+import { HeroSection } from '@/components/hero-section'
+import { CoursesSection } from '@/components/courses-section'
+import { WhyChooseUsSection } from '@/components/why-choose-us-section'
+import { BranchesSection } from '@/components/branches-section'
+import { TestimonialsSection } from '@/components/testimonials-section'
+import { EnhancedGallerySection } from '@/components/enhanced-gallery-section'
+import { EnhancedGraduatesSection } from '@/components/enhanced-graduates-section'
+import { EnhancedNewsSection } from '@/components/enhanced-news-section'
+import { ContactSection } from '@/components/contact-section'
+import { Footer } from '@/components/layout/footer'
+import { ParticleBackground } from '@/components/layout/particle-background'
+import { LoadingScreen } from '@/components/common/loading-screen'
+import { NoticeBoard } from '@/components/common/notice-board'
+import { ScrollAnimations } from '@/components/common/scroll-animations'
+import { GallerySection } from '@/components/gallery-section'
 
-export default async function HomePage() {
-  const headers = await getHeaders()
-  const payloadConfig = await config
-  const payload = await getPayload({ config: payloadConfig })
-  const { user } = await payload.auth({ headers })
+export default function HomePage() {
+  // Handle hash navigation on component mount
+  useEffect(() => {
+    const handleHashScroll = () => {
+      const hash = window.location.hash.substring(1)
+      if (hash) {
+        // Wait for components to render
+        setTimeout(() => {
+          const element = document.getElementById(hash)
+          if (element) {
+            element.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start',
+            })
+          }
+        }, 500) // Increased delay to ensure all components are rendered
+      }
+    }
 
-  const fileURL = `vscode://file/${fileURLToPath(import.meta.url)}`
+    // Handle initial load
+    handleHashScroll()
+
+    // Handle hash changes
+    window.addEventListener('hashchange', handleHashScroll)
+
+    return () => {
+      window.removeEventListener('hashchange', handleHashScroll)
+    }
+  }, [])
 
   return (
-    <div className="home">
-      <div className="content">
-        <picture>
-          <source srcSet="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-favicon.svg" />
-          <Image
-            alt="Payload Logo"
-            height={65}
-            src="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-favicon.svg"
-            width={65}
-          />
-        </picture>
-        {!user && <h1>Welcome to your new project.</h1>}
-        {user && <h1>Welcome back, {user.email}</h1>}
-        <div className="links">
-          <a
-            className="admin"
-            href={payloadConfig.routes.admin}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Go to admin panel
-          </a>
-          <a
-            className="docs"
-            href="https://payloadcms.com/docs"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Documentation
-          </a>
-        </div>
-      </div>
-      <div className="footer">
-        <p>Update this page by editing</p>
-        <a className="codeLink" href={fileURL}>
-          <code>app/(frontend)/page.tsx</code>
-        </a>
+    <div className="min-h-screen bg-black text-white relative overflow-hidden">
+      <LoadingScreen />
+      <ParticleBackground />
+      <NoticeBoard />
+      <ScrollAnimations />
+
+      <div className="relative z-10">
+        <Header />
+        <main>
+          <section id="home">
+            <HeroSection />
+          </section>
+          <div className="container mx-auto px-4 space-y-32">
+            <section id="courses" className="scroll-animate fade-up">
+              <CoursesSection />
+            </section>
+            <section id="about" className="scroll-animate fade-up">
+              <WhyChooseUsSection />
+            </section>
+            <section id="centers" className="scroll-animate fade-right">
+              <BranchesSection />
+            </section>
+            <div className="scroll-animate fade-left">
+              <TestimonialsSection />
+            </div>
+            <div>
+              <EnhancedGraduatesSection />
+            </div>
+            <div>
+              <EnhancedNewsSection />
+            </div>
+            <section id="gallery" className="scroll-animate fade-up">
+              <GallerySection />
+            </section>
+            <section id="contact" className="scroll-animate fade-up">
+              <ContactSection />
+            </section>
+          </div>
+        </main>
+        <Footer />
       </div>
     </div>
   )
